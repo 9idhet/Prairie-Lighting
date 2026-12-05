@@ -1,41 +1,202 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prairie Lighting — Handcrafted Ceramic Lamps</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prairie Lighting</title>
+<meta name="description" content="Lamps and lighting for every season, from Prairie Lighting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="site-header">
-    <a href="#" class="logo">Prairie Lighting</a>
-    <nav>
-      <a href="#collection">Collection</a>
-      <a href="#craft">The Clay</a>
-      <a href="#contact">Inquire</a>
-    </nav>
-  </header>
+<a class="skip" href="#app">Skip to content</a>
 
-  <main>
-    <section class="hero">
-      <p class="eyebrow">Small-Batch Stoneware &amp; Linen</p>
-      <h1>Warm light shaped by hand.</h1>
-      <p class="subhead">Wheel-thrown ceramic table lamps finished in raw mineral glazes and paired with natural Belgian linen shades.</p>
-      <a href="#collection" class="btn">Explore the Collection</a>
-    </section>
+<div class="util">
+  <nav aria-label="Utility"><a href="#/showrooms">Showrooms</a><a href="#/shop/Gift">Gifts</a><a href="#/shop">Design Services</a><a href="#/shop">Trade Program</a></nav>
+  <nav aria-label="Store"><span data-copy="utility"></span><a href="#/showrooms">Visit Our Showroom</a></nav>
+</div>
 
-    <section id="collection" class="collection">
-      <div class="section-head">
-        <h2>Current Pieces</h2>
-        <p>Wired to order · 2700K warm dimmable bulb included</p>
-      </div>
-      <div id="product-grid" class="grid"></div>
-    </section>
-  </main>
+<header class="mast">
+  <div class="search"><input id="q" type="search" placeholder="Search" aria-label="Search lamps"><button id="qgo" type="button" aria-label="Search"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></button></div>
+  <a class="logo" href="#/" aria-label="Prairie Lighting, home"><span>Prairie</span><span>Lighting</span></a>
+  <nav class="acct" aria-label="Account"><a href="#/shop">Account</a><a href="#/cart">Order Status</a><a href="#/shop">Favorites</a><a href="#/cart">Cart (<span id="cartCount">0</span>)</a></nav>
+</header>
 
-  <script src="products.js"></script>
+<nav class="sub" aria-label="Featured"><a href="#/showrooms">Design Ideas</a><a href="#/showrooms">Seasonal Showrooms</a><a href="#/shop">Lighting Consultations</a><a href="#/shop">Wish Lists</a><a href="#/showroom/spring">Spring Preview</a></nav>
+<nav class="cats" id="cats" aria-label="Shop by category"></nav>
+<div class="strip"><div><span data-copy="strip0"></span><br><a href="#/shop">Shop all lamps ›</a></div><div><span data-copy="strip1"></span><br><a href="#/shop/Gift">Shop gifts ›</a></div><div><span data-copy="strip2"></span><br><a href="#/shop">Shop in-stock lamps ›</a></div></div>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="foot"><span class="foot-logo">Prairie Lighting</span><span>Shipping · Returns · Care guide · Contact</span></footer>
+
+<script src="products.js"></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.SITE, app = document.getElementById("app");
+  var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var money = function (n) { return n.toLocaleString("en-US", { style: "currency", currency: "USD" }); };
+  var byId = function (id) { return S.products.filter(function (p) { return p.id === id; })[0]; };
+
+  /* cart (kept in this browser only) */
+  var cart = {
+    get: function () { try { return JSON.parse(localStorage.getItem("pl-cart") || "{}"); } catch (e) { return {}; } },
+    set: function (c) { try { localStorage.setItem("pl-cart", JSON.stringify(c)); } catch (e) {} count(); },
+    add: function (id) { var c = this.get(); c[id] = (c[id] || 0) + 1; this.set(c); },
+    change: function (id, d) { var c = this.get(); c[id] = (c[id] || 0) + d; if (c[id] <= 0) delete c[id]; this.set(c); }
+  };
+  function count() { var n = 0, c = cart.get(); for (var k in c) n += c[k]; document.getElementById("cartCount").textContent = n; }
+
+  /* shared pieces */
+  function photo(p, cls, label) {
+    return '<div class="photo ' + cls + '">' + (p && p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' : "<span>" + label + "</span>") + "</div>";
+  }
+  function card(p) {
+    return '<a class="card" href="#/product/' + esc(p.id) + '">' + photo(p, "", "[PRODUCT PHOTO]") + "<h3>" + esc(p.name) + '</h3><p class="meta">' + money(p.price) + " · " + esc(p.finish) + "</p></a>";
+  }
+  function grid(list) { return '<div class="grid">' + list.map(card).join("") + "</div>"; }
+  function seasonTabs(active) {
+    return '<div class="tabs" role="navigation" aria-label="Seasons"><a href="#/showroom/winter"' + (active === "winter" ? ' aria-current="page"' : "") + '>Winter</a><a href="#/showroom/spring"' + (active === "spring" ? ' aria-current="page"' : "") + '>Spring (pre-shop)</a><span>Summer</span><span>Autumn</span></div>';
+  }
+  function emailLink(label) { return S.contactEmail ? '<a class="btn ghost" href="mailto:' + esc(S.contactEmail) + '">' + label + "</a>" : ""; }
+
+  /* views */
+  function home() {
+    var w = S.showrooms.winter;
+    var tiles = S.categories.map(function (c) {
+      var href = c.href || "#/shop/" + encodeURIComponent(c.type);
+      return '<li><a href="' + href + '">' + esc(c.label) + "<span>" + esc(S.copy.tileOffer) + " ›</span></a></li>";
+    }).join("");
+    var seasons = [
+      { t: "Winter", s: "Now showing", h: "#/showroom/winter", c: "dark" },
+      { t: "Spring", s: "Pre-shop early", h: "#/showroom/spring", c: "navy" },
+      { t: "Summer", s: "Coming soon", c: "light" }, { t: "Autumn", s: "Coming soon", c: "light" }
+    ].map(function (x) {
+      var inner = '<span class="eyebrow">' + x.s + '</span><span class="name">' + x.t + "</span>";
+      return x.h ? '<a class="season ' + x.c + '" href="' + x.h + '">' + inner + "</a>" : '<div class="season ' + x.c + '">' + inner + "</div>";
+    }).join("");
+    return { title: "", html:
+      '<section class="banner" aria-label="Seasonal promotion"><div class="banner-in"><h2>' + esc(S.copy.promoHeadline) + '</h2><a class="btn light" href="#/showrooms">Shop now</a><ul class="tiles">' + tiles + "</ul></div></section>" +
+      '<section class="hero">' + (w.image ? '<img class="fill" src="' + esc(w.image) + '" alt="' + esc(w.alt) + '">' : '<div class="ph-fill">[FULL-WIDTH SHOWROOM PHOTO, 3000 x 1700]</div>') +
+      '<div class="hero-copy"><h1>' + esc(w.title) + '</h1><a class="btn light" href="#/showroom/winter">' + esc(S.copy.heroOffer) + "</a></div></section>" +
+      '<section class="block"><h2>Shop by season</h2><div class="seasons">' + seasons + "</div></section>" +
+      '<section class="block"><h2>The winter edit</h2>' + grid(S.products.filter(function (p) { return p.season === "winter"; })) + "</section>" };
+  }
+
+  function showrooms() {
+    var tiles = ["winter", "spring"].map(function (k) {
+      var r = S.showrooms[k];
+      return '<article class="room-tile ' + (k === "winter" ? "navy" : "sage") + '"><div><span class="eyebrow">' + esc(r.status) + '</span><h2>' + esc(r.kicker.split(" ")[0]) + "</h2></div>" +
+        '<p class="ph-note">[' + r.kicker.split(" ")[0].toUpperCase() + ' ROOM PHOTO]</p><a class="btn ' + (k === "winter" ? "light" : "dark") + '" href="#/showroom/' + k + '">' + (k === "winter" ? "Enter the Winter Showroom" : "Pre-shop the Spring Showroom") + "</a></article>";
+    }).join("");
+    var soon = S.comingSoon.map(function (c) {
+      return '<article class="room-tile small ' + (c.title === "Summer" ? "sand" : "dark") + '"><div><span class="eyebrow">' + esc(c.status) + "</span><h2>" + esc(c.title) + '</h2></div><p class="ph-note">[' + c.title.toUpperCase() + " ROOM PHOTO]</p>" + emailLink("Get notified") + "</article>";
+    }).join("");
+    return { title: "Showrooms", html:
+      '<section class="block head"><p class="eyebrow">The Showrooms</p><h1>A new room for every season</h1><p class="lede">' + esc(S.copy.showroomsIntro) + "</p></section>" +
+      '<section class="rooms">' + tiles + soon + "</section>" };
+  }
+
+  function showroom(key) {
+    var r = S.showrooms[key];
+    if (!r) return notFound();
+    var spots = r.hotspots.map(function (h) {
+      var p = byId(h.product); if (!p) return "";
+      return '<button class="hot" type="button" data-hot="' + esc(p.id) + '" style="left:' + h.x + "%;top:" + h.y + '%" aria-label="Shop ' + esc(p.name) + '" aria-pressed="false">+</button>';
+    }).join("");
+    var list = S.products.filter(function (p) { return p.season === key; });
+    return { title: r.title, html:
+      '<section class="scene" aria-label="' + esc(r.title) + '">' + (r.image ? '<img class="fill" src="' + esc(r.image) + '" alt="' + esc(r.alt) + '">' : '<div class="ph-fill">[SHOWROOM PHOTO]</div>') +
+      '<div class="scene-title"><p class="eyebrow">' + esc(r.kicker) + "</p><h1>" + esc(r.title) + '</h1><p class="hint">Tap a lamp to shop it</p></div>' + spots +
+      '<div class="pop" id="pop" role="region" aria-label="Selected lamp" hidden></div></section>' +
+      '<section class="block split"><div><h2>Shop this room</h2><p class="lede">' + esc(r.intro) + "</p></div>" + seasonTabs(key) + "</section>" +
+      '<section class="block tight">' + grid(list) + "</section>" +
+      '<section class="next"><h2>' + esc(r.next.label) + '</h2><a class="btn light" href="' + r.next.href + '">' + esc(r.next.button) + "</a></section>" };
+  }
+
+  function shop(type, q) {
+    var list = S.products.filter(function (p) {
+      return (!type || p.type === type) && (!q || (p.name + " " + p.finish + " " + p.type).toLowerCase().indexOf(q.toLowerCase()) > -1);
+    });
+    var title = q ? 'Results for "' + q + '"' : type ? type + "s" : "All Lamps";
+    return { title: title, html: '<section class="block"><h1 class="page-title">' + esc(title) + "</h1>" + (list.length ? grid(list) : '<p class="lede">No lamps here yet. Check back soon.</p>') + "</section>" };
+  }
+
+  function product(id) {
+    var p = byId(id); if (!p) return notFound();
+    var buy = p.stripeLink ? '<a class="btn dark" href="' + esc(p.stripeLink) + '">Buy now</a>' : "";
+    return { title: p.name, html:
+      '<section class="block detail">' + photo(p, "tall", "[PRODUCT PHOTO]") + '<div><h1 class="page-title">' + esc(p.name) + '</h1><p class="price">' + money(p.price) + "</p><p>" + esc(p.finish) + "</p><p>" + esc(p.description) +
+      '</p><div class="actions"><button class="btn dark" type="button" data-add="' + esc(p.id) + '">Add to cart</button>' + buy + "</div>" + (p.stripeLink ? "" : '<p class="note">' + esc(S.copy.checkoutNote) + "</p>") + '<p><a href="#/shop">Continue shopping</a></p></div></section>' };
+  }
+
+  function cartView() {
+    var c = cart.get(), ids = Object.keys(c).filter(byId), total = 0;
+    var rows = ids.map(function (id) {
+      var p = byId(id), q = c[id]; total += p.price * q;
+      return '<div class="line"><span>' + esc(p.name) + '</span><span class="qty"><button type="button" data-qty="-1" data-id="' + esc(id) + '" aria-label="Remove one">-</button> ' + q + ' <button type="button" data-qty="1" data-id="' + esc(id) + '" aria-label="Add one">+</button></span><span>' + money(p.price * q) + "</span>" +
+        (p.stripeLink ? '<a class="btn dark" href="' + esc(p.stripeLink) + '">Check out</a>' : '<span class="note">Checkout opens soon</span>') + "</div>";
+    }).join("");
+    return { title: "Cart", html: '<section class="block"><h1 class="page-title">Your cart</h1>' + (ids.length ? rows + '<p class="price">Subtotal ' + money(total) + '</p><p class="note">Each lamp checks out securely on its own page.</p>' : '<p class="lede">Your cart is empty.</p><a class="btn dark" href="#/shop">Shop lamps</a>') + "</section>" };
+  }
+
+  function notFound() { return { title: "Not found", html: '<section class="block"><h1 class="page-title">We couldn’t find that page</h1><a class="btn dark" href="#/">Back to the homepage</a></section>' }; }
+
+  /* router */
+  function route() {
+    var h = location.hash.replace(/^#\/?/, ""), bits = h.split("?"), q = new URLSearchParams(bits[1] || "");
+    var p = bits[0].split("/").filter(Boolean).map(decodeURIComponent), v;
+    switch (p[0]) {
+      case undefined: v = home(); break;
+      case "showrooms": v = showrooms(); break;
+      case "showroom": v = showroom(p[1]); break;
+      case "shop": v = shop(p[1], q.get("q")); break;
+      case "product": v = product(p[1]); break;
+      case "cart": v = cartView(); break;
+      default: v = notFound();
+    }
+    app.innerHTML = v.html;
+    document.title = v.title ? v.title + " | " + S.brand.name : S.brand.name;
+    window.scrollTo(0, 0);
+    app.focus({ preventScroll: true });
+  }
+
+  /* interactions */
+  function openPop(id, btn) {
+    var p = byId(id), pop = document.getElementById("pop"); if (!p || !pop) return;
+    [].forEach.call(document.querySelectorAll(".hot"), function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+    pop.hidden = false;
+    pop.innerHTML = '<p class="eyebrow">' + esc(p.type) + "</p><h3>" + esc(p.name) + '</h3><p class="meta">' + money(p.price) + " · " + esc(p.finish) + '</p><div class="actions"><button class="btn dark" type="button" data-add="' + esc(p.id) + '">Add to cart</button><a class="btn ghost" href="#/product/' + esc(p.id) + '">View lamp</a><button class="btn ghost" type="button" data-close>Close</button></div>';
+  }
+  function closePop() {
+    var pop = document.getElementById("pop"); if (pop) pop.hidden = true;
+    [].forEach.call(document.querySelectorAll(".hot"), function (b) { b.setAttribute("aria-pressed", "false"); });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-hot],[data-add],[data-close],[data-qty]"); if (!t) return;
+    if (t.hasAttribute("data-hot")) openPop(t.getAttribute("data-hot"), t);
+    else if (t.hasAttribute("data-close")) closePop();
+    else if (t.hasAttribute("data-add")) { cart.add(t.getAttribute("data-add")); t.textContent = "Added to cart"; }
+    else if (t.hasAttribute("data-qty")) { cart.change(t.getAttribute("data-id"), +t.getAttribute("data-qty")); route(); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePop(); });
+  function search() { var v = document.getElementById("q").value.trim(); if (v) location.hash = "#/shop?q=" + encodeURIComponent(v); }
+  document.getElementById("q").addEventListener("keydown", function (e) { if (e.key === "Enter") search(); });
+  document.getElementById("qgo").addEventListener("click", search);
+
+  /* static header content */
+  document.getElementById("cats").innerHTML = '<a href="#/shop">New</a>' + S.categories.map(function (c) {
+    return '<a href="' + (c.href || "#/shop/" + encodeURIComponent(c.type)) + '">' + esc(c.label) + "</a>";
+  }).join("") + '<a class="sale" href="#/shop">Sale</a>';
+  document.querySelector('[data-copy="utility"]').textContent = S.copy.utility;
+  S.copy.strip.forEach(function (t, i) { document.querySelector('[data-copy="strip' + i + '"]').textContent = t; });
+
+  window.addEventListener("hashchange", route);
+  count(); route();
+})();
+</script>
 </body>
 </html>
