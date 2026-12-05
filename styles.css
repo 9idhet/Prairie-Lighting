@@ -1,0 +1,93 @@
+:root {
+  --bg: #f6f2eb;
+  --surface: #ede6da;
+  --ink: #231f1c;
+  --muted: #6b6259;
+  --accent: #8c5a3c;
+  --border: #dcd3c4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3, .logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 6%;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo { font-size: 1.6rem; text-decoration: none; color: var(--ink); }
+
+nav a {
+  margin-left: 2rem;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.hero {
+  max-width: 760px;
+  padding: 6rem 6% 4rem;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+}
+
+.hero h1 { font-size: clamp(2.8rem, 6vw, 4.5rem); line-height: 1.05; margin-bottom: 1.25rem; }
+
+.subhead { color: var(--muted); font-size: 1.1rem; max-width: 54ch; margin-bottom: 2rem; }
+
+.btn {
+  display: inline-block;
+  padding: 0.85rem 1.75rem;
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+
+.collection { padding: 3rem 6% 6rem; }
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.section-head h2 { font-size: 2.2rem; }
+.section-head p { color: var(--muted); font-size: 0.9rem; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2rem;
+}
+
+.card { background: var(--surface); padding: 1.25rem; border: 1px solid var(--border); }
+.card-img { aspect-ratio: 4 / 5; background: #dfd5c5; margin-bottom: 1rem; display: grid; place-items: center; color: var(--muted); font-size: 0.85rem; }
+.card h3 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+.card .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 0.75rem; }
+.card .price { font-weight: 600; font-size: 0.95rem; }
